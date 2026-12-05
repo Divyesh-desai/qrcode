@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI QR Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--cream:#faf7ff;--warm-white:#fdfaff;--peach-light:#f3e8ff;--peach:#cfa3e8;--saffron:#a855d8;--saffron-deep:#7c3aae;--mint-light:#fce8f6;--mint:#e0a8d8;--mint-deep:#b0348a;--rose-light:#fce8f3;--rose:#e8a7cc;--text-dark:#1e1230;--text-mid:#5a3a72;--text-soft:#8a6a9a;--shadow-warm:rgba(168,85,216,0.15);--shadow-card:rgba(30,18,48,0.08);--border:rgba(190,140,220,0.5);}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Sora',sans-serif;background:var(--cream);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px 60px;overflow-x:hidden;position:relative;}
+    body::before{content:'';position:fixed;top:-120px;right:-80px;width:420px;height:420px;background:radial-gradient(circle,#e8d0f8 0%,#faf7ff 70%);border-radius:50%;z-index:0;animation:floatBlob 8s ease-in-out infinite;}
+    body::after{content:'';position:fixed;bottom:-100px;left:-100px;width:380px;height:380px;background:radial-gradient(circle,#f5d0ee 0%,#faf7ff 70%);border-radius:50%;z-index:0;animation:floatBlob 10s ease-in-out infinite reverse;}
+    @keyframes floatBlob{0%,100%{transform:translateY(0px) scale(1);}50%{transform:translateY(20px) scale(1.04);}}
+    .wrapper{width:100%;max-width:420px;position:relative;z-index:1;animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+    .header{text-align:center;margin-bottom:28px;padding-top:8px;}
+    .header-badge{display:inline-flex;align-items:center;gap:6px;background:var(--peach-light);border:1px solid var(--peach);border-radius:100px;padding:5px 14px;font-size:11px;font-weight:600;color:var(--saffron-deep);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;}
+    .header-badge svg{width:13px;height:13px;}
+    h1{font-size:28px;font-weight:700;color:var(--text-dark);line-height:1.2;letter-spacing:-0.5px;}
+    h1 span{background:linear-gradient(135deg,var(--saffron),var(--saffron-deep));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .header-sub{margin-top:8px;font-size:13.5px;color:var(--text-soft);font-weight:400;font-family:'DM Sans',sans-serif;}
+    .card{background:var(--warm-white);border-radius:24px;padding:28px 24px;box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 4px 6px -2px var(--shadow-card),0 16px 40px -8px var(--shadow-card);border:1px solid rgba(190,140,220,0.35);}
+    .field{position:relative;margin-bottom:18px;}
+    .field-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-soft);width:17px;height:17px;pointer-events:none;transition:color 0.2s;z-index:2;}
+    .field input{width:100%;padding:20px 16px 8px 44px;background:var(--cream);border:1.5px solid var(--border);border-radius:14px;font-size:15px;font-family:'Sora',sans-serif;font-weight:500;color:var(--text-dark);transition:border-color 0.25s,box-shadow 0.25s,background 0.25s;outline:none;appearance:none;-webkit-appearance:none;}
+    .field input:focus{border-color:var(--saffron);background:#fff;box-shadow:0 0 0 4px rgba(168,85,216,0.12);}
+    .field input:focus + label,.field input:not(:placeholder-shown) + label{top:9px;font-size:10.5px;color:var(--saffron-deep);letter-spacing:0.04em;}
+    .field input:focus ~ .field-icon{color:var(--saffron);}
+    .field label{position:absolute;left:44px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:500;color:var(--text-soft);transition:all 0.2s cubic-bezier(0.16,1,0.3,1);pointer-events:none;font-family:'DM Sans',sans-serif;}
+    .amount-prefix{position:absolute;left:44px;bottom:10px;font-size:15px;font-weight:600;color:var(--text-mid);pointer-events:none;opacity:0;transition:opacity 0.2s;}
+    .field input[data-has-value="true"] ~ .amount-prefix{opacity:1;}
+    .btn-generate{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--saffron) 0%,var(--saffron-deep) 100%);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;cursor:pointer;position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(168,85,216,0.4);letter-spacing:0.01em;margin-top:4px;}
+    .btn-generate::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);border-radius:inherit;}
+    .btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(168,85,216,0.5);}
+    .btn-generate:active{transform:translateY(0);}
+    .btn-generate .btn-inner{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:1;}
+    #resultSection{display:none;margin-top:24px;animation:revealUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards;}
+    @keyframes revealUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    .divider{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--border));}
+    .divider::after{background:linear-gradient(to left,transparent,var(--border));}
+    .divider span{font-size:11px;font-weight:600;color:var(--text-soft);letter-spacing:0.1em;text-transform:uppercase;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .qr-frame{position:relative;width:220px;height:220px;margin:0 auto 20px;}
+    .qr-frame::before{content:'';position:absolute;inset:-6px;border-radius:10px;background:linear-gradient(135deg,var(--saffron) 0%,var(--rose) 50%,var(--mint) 100%);z-index:0;animation:rotateBorder 6s linear infinite;}
+    @keyframes rotateBorder{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(30deg);}}
+    .qr-inner{position:relative;z-index:1;background:#fff;border-radius:18px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12px;}
+    .qr-inner canvas{border-radius:6px;}
+    .payee-info{text-align:center;margin-bottom:20px;}
+    .payee-name{font-size:18px;font-weight:700;color:var(--text-dark);letter-spacing:-0.3px;}
+    .payee-upi{font-size:12.5px;color:var(--text-soft);font-family:'DM Sans',sans-serif;margin-top:3px;}
+    .amount-pill{display:inline-flex;align-items:center;gap:4px;background:var(--mint-light);border:1px solid var(--mint);border-radius:100px;padding:5px 14px;font-size:16px;font-weight:700;color:var(--mint-deep);margin-top:8px;}
+    .upi-link-box{background:var(--peach-light);border:1px solid var(--peach);border-radius:12px;padding:10px 14px;margin-bottom:16px;}
+    .upi-link-label{font-size:10px;font-weight:700;color:var(--saffron-deep);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;font-family:'DM Sans',sans-serif;}
+    .upi-link-text{font-size:11.5px;color:var(--text-mid);word-break:break-all;font-family:'DM Sans',monospace;line-height:1.5;}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .btn-action{display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 10px;border-radius:12px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none;border:none;}
+    .btn-action svg{width:15px;height:15px;flex-shrink:0;}
+    .btn-download{background:var(--mint-light);color:var(--mint-deep);border:1.5px solid var(--mint);}
+    .btn-download:hover{background:#f0d0eb;transform:translateY(-2px);box-shadow:0 4px 16px rgba(176,52,138,0.2);}
+    .btn-pay{background:linear-gradient(135deg,var(--saffron),var(--saffron-deep));color:#fff;box-shadow:0 4px 14px rgba(168,85,216,0.35);}
+    .btn-pay:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(168,85,216,0.45);}
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text-dark);color:#fff;padding:12px 20px;border-radius:100px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;z-index:999;transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+    .toast.show{transform:translateX(-50%) translateY(0);}
+    @keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+    .qr-frame.pulse{animation:pulse 0.4s ease;}
+    @media(max-width:360px){h1{font-size:24px;}.card{padding:22px 18px;}.qr-frame{width:190px;height:190px;}}
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        Instant UPI Payments
+      </div>
+      <h1>Generate Your<br/><span>Payment QR</span></h1>
+      <p class="header-sub">Share & collect money effortlessly ✦</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+
+      <!-- UPI ID -->
+      <div class="field">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <input type="text" id="upiId" placeholder=" " value="divyeshdesai55@okicici" autocomplete="off" />
+        <label for="upiId">UPI ID</label>
+      </div>
+
+      <!-- Amount -->
+      <div class="field">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        <input type="number" id="amount" placeholder=" " oninput="handleAmountInput(this)" />
+        <label for="amount">Amount (₹)</label>
+      </div>
+
+      <!-- Payee Name -->
+      <div class="field">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <input type="text" id="name" placeholder=" " value="My Shopping Store" />
+        <label for="name">Payee Name</label>
+      </div>
+
+      <!-- Generate Button -->
+      <button class="btn-generate" onclick="generateQRCode()">
+        <span class="btn-inner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          Generate QR Code
+        </span>
+      </button>
+
+      <!-- Result Section -->
+      <div id="resultSection">
+        <div class="divider"><span>Your QR is ready</span></div>
+
+        <div class="payee-info">
+          <div class="payee-name" id="displayName"></div>
+          <div class="payee-upi" id="displayUpi"></div>
+          <div class="amount-pill" id="displayAmount"></div>
+        </div>
+
+        <!-- QR Frame -->
+        <div class="qr-frame" id="qrFrame">
+          <div class="qr-inner" id="qr"></div>
+        </div>
+
+        <!-- UPI Link -->
+        <div class="upi-link-box" hidden>
+          <div class="upi-link-label">UPI Deep Link</div>
+          <div class="upi-link-text" id="upiLink"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn-action btn-download" onclick="downloadQR()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Save QR
+          </button>
+          <a id="payBtn" href="#" class="btn-action btn-pay" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+            Pay Now
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+  </div><!-- /wrapper -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function handleAmountInput(el) {
+      el.dataset.hasValue = el.value ? 'true' : '';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function generateQRCode() {
+      const upiId  = document.getElementById('upiId').value.trim();
+      const amount = document.getElementById('amount').value.trim();
+      const name   = document.getElementById('name').value.trim();
+
+      if (!upiId || !upiId.includes('@')) {
+        showToast('⚠️ Enter a valid UPI ID (e.g. yourname@bank)');
+        return;
+      }
+      if (!amount || parseFloat(amount) <= 0) {
+        showToast('⚠️ Enter a valid amount');
+        return;
+      }
+
+      let upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&am=${encodeURIComponent(amount)}&cu=INR`;
+      if (name) upiLink += `&pn=${encodeURIComponent(name)}`;
+
+      // Update display info
+      document.getElementById('displayName').textContent = name || upiId;
+      document.getElementById('displayUpi').textContent  = upiId;
+      document.getElementById('displayAmount').textContent = `₹ ${parseFloat(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+      document.getElementById('upiLink').textContent = upiLink;
+      document.getElementById('payBtn').href = upiLink;
+
+      const qrDiv = document.getElementById('qr');
+      qrDiv.innerHTML = '';
+
+      const canvas = document.createElement('canvas');
+      qrDiv.appendChild(canvas);
+
+      const size = window.innerWidth < 360 ? 166 : 196;
+
+      QRCode.toCanvas(canvas, upiLink, {
+        width: size,
+        margin: 1,
+        color: { dark: '#1e1230', light: '#ffffff' }
+      }, function(error) {
+        if (error) { showToast('❌ QR generation failed'); return; }
+
+        const resultSection = document.getElementById('resultSection');
+        resultSection.style.display = 'block';
+        resultSection.style.animation = 'none';
+        void resultSection.offsetWidth;
+        resultSection.style.animation = '';
+
+        // Pulse frame
+        const frame = document.getElementById('qrFrame');
+        frame.classList.remove('pulse');
+        void frame.offsetWidth;
+        frame.classList.add('pulse');
+
+        // Scroll to result
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('✅ QR Code generated!');
+      });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qr canvas');
+      if (!canvas) { showToast('⚠️ Generate a QR code first'); return; }
+
+      // Add white padding before download
+      const padded = document.createElement('canvas');
+      const pad = 24;
+      padded.width  = canvas.width  + pad * 2;
+      padded.height = canvas.height + pad * 2;
+      const ctx = padded.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, padded.width, padded.height);
+      ctx.drawImage(canvas, pad, pad);
+
+      const link = document.createElement('a');
+      link.download = 'upi_qr.png';
+      link.href = padded.toDataURL();
+      link.click();
+      showToast('⬇️ QR saved to your device!');
+    }
+  </script>
+
+</body>
+</html>
